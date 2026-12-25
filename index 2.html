@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A question for you 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; text-align: center; overflow-x: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #ffe3ec, #ffc2d4); color: #7a1033;
+  }
+  .card { background: #fff; border-radius: 24px; padding: 36px 24px; width: 100%; max-width: 440px;
+    box-shadow: 0 20px 50px rgba(160, 20, 70, .2); }
+  .emoji { font-size: 72px; line-height: 1.2; }
+  h1 { font-size: 1.7rem; margin: 14px 0 26px; }
+  p { font-size: 1.05rem; line-height: 1.55; margin-bottom: 14px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+  button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 14px 30px;
+    cursor: pointer; text-decoration: none; display: inline-block; }
+  .yes { background: #e0245e; color: #fff; }
+  .no { background: #eee; color: #555; }
+  .giant { position: fixed; z-index: 10; margin: 0; padding: 0; background: #e0245e; color: #fff;
+    transition: all 3s cubic-bezier(.6, 0, .4, 1); }
+  .date { border: 2px dashed #e0245e; border-radius: 16px; padding: 16px; margin: 18px 0; font-weight: 700; }
+  .send { background: #1f9d55; color: #fff; margin: 6px; }
+  .cal { background: #ffe3ec; color: #7a1033; margin: 6px; }
+  .hidden { display: none; }
+  .heart { position: fixed; top: -40px; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<main class="card" id="ask">
+  <div class="emoji" id="face">🥰</div>
+  <h1 id="question">Liebe, will you be my Valentine?</h1>
+  <div class="buttons">
+    <button class="yes" id="yes">Yes 💖</button>
+    <button class="no" id="no">No</button>
+  </div>
+</main>
+
+<main class="card hidden" id="done">
+  <div class="emoji">💘</div>
+  <h1>Yay! It's official!</h1>
+  <p id="note"></p>
+  <div class="date" id="date"></div>
+  <p id="status">Now make it official and tell me 👇</p>
+  <a class="btn send" id="whatsapp" target="_blank" rel="noopener">Send my answer on WhatsApp</a>
+  <button class="cal" id="calendar">Add to my calendar</button>
+</main>
+
+<script>
+// ========== CHANGE THESE ==========
+const CONFIG = {
+  herName: "Liebe",
+  yourName: "Zane",
+  whatsappNumber: "27686557478",
+  web3formsKey: "",     // optional: automatic email, free key from web3forms.com
+  plan: "Our date is set. The rest is a surprise 🤫🌹"
+};
+// ==================================
+
+const NO_MESSAGES = [
+  ["Are you sure?", "🥺"],
+  ["Really sure??", "😳"],
+  ["Think about it again…", "🤔"],
+  ["What if there's chocolate? 🍫", "😋"],
+  ["And flowers? 💐", "🌷"],
+  ["You're breaking my heart", "💔"],
+  ["I'm going to cry…", "😢"],
+  ["Pretty please? 🙏", "🥹"],
+  ["Your finger slipped, right?", "👀"],
+  ["LAST chance to say no!", "😤"]
+];
+
+const $ = id => document.getElementById(id);
+const yes = $("yes"), no = $("no");
+let count = 0, answered = false;
+
+$("question").textContent = (CONFIG.herName ? CONFIG.herName + ", will" : "Will") + " you be my Valentine?";
+
+no.addEventListener("click", () => {
+  if (count < NO_MESSAGES.length) {
+    [no.textContent, $("face").textContent] = NO_MESSAGES[count];
+    count++;
+    yes.style.fontSize = (1 + count * 0.08) + "rem";
+  } else {
+    takeOver();
+  }
+});
+
+// The "No" turns into a "Yes" that grows to fill the screen
+function takeOver() {
+  const r = no.getBoundingClientRect();
+  const big = document.createElement("button");
+  big.className = "giant";
+  big.textContent = "YES! 💖";
+  Object.assign(big.style, { left: r.left + "px", top: r.top + "px",
+    width: r.width + "px", height: r.height + "px", fontSize: "1rem" });
+  big.addEventListener("click", () => { big.remove(); sayYes(); });
+  no.style.visibility = "hidden";
+  document.body.appendChild(big);
+  big.getBoundingClientRect(); // start the animation from the small size
+  Object.assign(big.style, { left: "0px", top: "0px", width: "100%", height: "100%",
+    borderRadius: "0px", fontSize: "18vw" });
+}
+
+yes.addEventListener("click", sayYes);
+
+function sayYes() {
+  if (answered) return;
+  answered = true;
+  $("ask").classList.add("hidden");
+  $("done").classList.remove("hidden");
+
+  $("note").textContent = "You just made me the happiest person. I can't wait to spend the day with you" +
+    (CONFIG.yourName ? ". Love, " + CONFIG.yourName + " ❤️" : " ❤️");
+  $("date").innerText = "📅 Sunday, 14 February 2027\n" + CONFIG.plan;
+
+  const answer = "YES! 💖 I'll be your Valentine. It's a date: Sunday 14 February 2027 🌹" +
+    (count ? " (I only pressed No " + count + " times 😇)" : "");
+  $("whatsapp").href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(answer);
+
+  if (CONFIG.web3formsKey) {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: CONFIG.web3formsKey, subject: "She said YES! 💘", message: answer })
+    })
+      .then(res => res.json())
+      .then(data => { if (data.success) $("status").textContent = "Your answer is on its way to me 💌 You can WhatsApp me too:"; })
+      .catch(() => {}); // the WhatsApp button still works
+  }
+
+  for (let i = 0; i < 60; i++) setTimeout(heart, i * 80);
+}
+
+function heart() {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = ["❤️", "💖", "💕", "🌹"][Math.floor(Math.random() * 4)];
+  h.style.left = Math.random() * 95 + "vw";
+  h.style.fontSize = 16 + Math.random() * 24 + "px";
+  h.style.animationDuration = 3 + Math.random() * 3 + "s";
+  h.addEventListener("animationend", () => h.remove());
+  document.body.appendChild(h);
+}
+
+$("calendar").addEventListener("click", () => {
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//valentine//EN", "BEGIN:VEVENT",
+    "UID:valentine-2027@love", "DTSTAMP:20261225T000000Z", "DTSTART;VALUE=DATE:20270214",
+    "DTEND;VALUE=DATE:20270215", "SUMMARY:Valentine's date 💘", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "valentines-date.ics";
+  a.click();
+});
+</script>
+</body>
+</html>
